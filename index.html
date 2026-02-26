@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍹 Fruity Drinks!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff5fb;
+  --card: #ffffff;
+  --shadow: 0 8px 32px rgba(255,100,180,0.13);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 10% 15%, #ffe0f5 0%, transparent 35%),
+    radial-gradient(circle at 90% 85%, #e0f0ff 0%, transparent 35%),
+    radial-gradient(circle at 50% 50%, #f0fff0 0%, transparent 50%);
+  padding-bottom: 40px;
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 28px 20px 14px;
+}
+header h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  color: #ff4d9a;
+  text-shadow: 3px 4px 0 #ffc2de;
+  letter-spacing: 2px;
+}
+header p { color: #c06090; font-size: 1.05rem; margin-top: 4px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 28px;
+}
+.tab-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  padding: 10px 28px;
+  border-radius: 50px;
+  border: 3px solid #ffb3d9;
+  background: white;
+  color: #ff4d9a;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #ff4d9a;
+  color: white;
+  border-color: #ff4d9a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255,77,154,0.35);
+}
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 0 16px; }
+.section.active { display: block; }
+
+/* ── DRINK MENU ── */
+.menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.drink-card {
+  background: white;
+  border-radius: 28px;
+  padding: 22px 18px 18px;
+  width: 230px;
+  box-shadow: var(--shadow);
+  border: 3px solid var(--drink-color, #ff4d9a);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s;
+  user-select: none;
+}
+.drink-card:hover { transform: translateY(-6px); }
+.drink-card .card-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  text-align: center;
+  color: var(--drink-color);
+  margin-bottom: 12px;
+}
+
+/* Cup SVG container */
+.cup-scene {
+  position: relative;
+  width: 160px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+/* Straw */
+.straw {
+  position: absolute;
+  top: 0; right: 40px;
+  width: 12px;
+  height: 120px;
+  border-radius: 6px 6px 0 0;
+  z-index: 10;
+  background: repeating-linear-gradient(45deg,
+    var(--drink-color) 0, var(--drink-color) 5px,
+    rgba(255,255,255,0.8) 5px, rgba(255,255,255,0.8) 10px);
+}
+.star-top {
+  position: absolute;
+  top: -18px; right: 32px;
+  font-size: 1.5rem;
+  z-index: 11;
+  animation: twinkle 1.6s infinite alternate;
+}
+@keyframes twinkle {
+  from { transform: scale(1) rotate(-12deg); }
+  to   { transform: scale(1.3) rotate(12deg); }
+}
+
+/* Cup body via clip-path */
+.cup-outer {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 124px;
+}
+.cup-rim {
+  width: 124px; height: 16px;
+  background: rgba(255,255,255,0.6);
+  border: 3px solid rgba(255,255,255,0.9);
+  border-radius: 50%;
+  position: relative; z-index: 5;
+}
+.cup-body-wrap {
+  width: 124px; height: 155px;
+  clip-path: polygon(4% 0%, 96% 0%, 90% 100%, 10% 100%);
+  position: relative;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+/* Liquid that animates down on drink */
+.liquid {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--drink-gradient);
+  transition: height 0.7s cubic-bezier(0.34,1.56,0.64,1);
+  height: 100%;
+}
+.liquid-shine {
+  position: absolute;
+  top: 8%; left: 8%;
+  width: 16%; height: 65%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.55), transparent);
+  border-radius: 50%;
+}
+.cup-label-inner {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.3);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  z-index: 3;
+}
+.cup-base {
+  width: 96px; height: 12px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 0 0 50% 50%;
+  margin: 0 auto;
+}
+
+/* Boba */
+.boba-row {
+  position: absolute;
+  bottom: 14px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 5px;
+  z-index: 4; flex-wrap: wrap;
+  width: 105px; justify-content: center;
+}
+.boba-ball {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--boba-color);
+  box-shadow: inset 2px -2px 4px rgba(0,0,0,0.3);
+  position: relative;
+  transition: transform 0.2s;
+}
+.boba-ball::after {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+}
+
+/* Floating notes */
+.note {
+  position: absolute;
+  font-size: 1.2rem;
+  color: var(--drink-color);
+  animation: floatNote 3s ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.note:nth-child(1) { top: 12%; left: 0;    animation-delay: 0s; }
+.note:nth-child(2) { top: 38%; right: -2px; animation-delay: 1s;  font-size:1.4rem; }
+.note:nth-child(3) { top: 62%; left: -2px; animation-delay: 1.8s; font-size:0.9rem; }
+@keyframes floatNote {
+  0%,100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-12px) rotate(5deg); }
+}
+
+/* Fruit decoration on cup */
+.fruit-deco {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-size: 2rem;
+  z-index: 6;
+  animation: wobble 3s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%,100% { transform: rotate(-8deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+/* Small decorations below cup */
+.card-decos {
+  display: flex; justify-content: center; gap: 8px;
+  margin-top: 12px; flex-wrap: wrap;
+}
+.card-decos span {
+  font-size: 1.3rem;
+  animation: popBounce 2.2s ease-in-out infinite;
+  display: inline-block;
+}
+.card-decos span:nth-child(2) { animation-delay: 0.4s; }
+.card-decos span:nth-child(3) { animation-delay: 0.8s; }
+.card-decos span:nth-child(4) { animation-delay: 1.2s; }
+@keyframes popBounce {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
+}
+
+/* Drink level indicator */
+.level-bar {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+.level-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--drink-color);
+  transition: width 0.7s;
+}
+.drink-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  padding: 8px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: var(--drink-color);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.13);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.drink-btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+.drink-btn:disabled {
+  background: #ccc; cursor: not-allowed; transform: none;
+}
+.refill-btn {
+  background: white;
+  color: var(--drink-color);
+  border: 2px solid var(--drink-color);
+  margin-top: 5px;
+}
+
+/* Splat animation */
+.splat {
+  position: fixed;
+  pointer-events: none;
+  font-size: 2rem;
+  z-index: 999;
+  animation: splatAnim 0.8s forwards;
+}
+@keyframes splatAnim {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 1; }
+  60%  { transform: scale(1.4) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg) translateY(-30px); opacity: 0; }
+}
+
+/* ── BUILD YOUR OWN ── */
+.builder {
+  max-width: 860px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 32px;
+  padding: 30px 28px;
+  box-shadow: var(--shadow);
+  border: 3px dashed #ffb3d9;
+}
+.builder h2 {
+  font-family: 'Fredoka One', cursive;
+  color: #ff4d9a;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.builder-layout {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Preview */
+.preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+.preview-col h3 {
+  font-family: 'Fredoka One', cursive;
+  color: #c06090;
+  font-size: 1.1rem;
+}
+
+.my-drink-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: var(--custom-color, #ff4d9a);
+  min-height: 32px;
+  text-align: center;
+}
+
+/* Custom cup preview reuses cup-scene classes with custom vars */
+#custom-scene {
+  --drink-color: #ff4d9a;
+  --drink-gradient: linear-gradient(180deg, #ffc2de, #ff4d9a);
+  --boba-color: #880040;
+}
+
+/* Options col */
+.options-col { flex: 1; min-width: 260px; }
+
+.option-group {
+  margin-bottom: 20px;
+}
+.option-group label {
+  font-weight: 800;
+  color: #a04070;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fruit-options, .boba-options, .extra-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opt-btn {
+  padding: 7px 14px;
+  border-radius: 50px;
+  border: 2px solid #e0c0d0;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: #884466;
+}
+.opt-btn:hover { border-color: #ff4d9a; color: #ff4d9a; }
+.opt-btn.selected {
+  background: var(--sel-color, #ff4d9a);
+  border-color: var(--sel-color, #ff4d9a);
+  color: white;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.name-input {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 50px;
+  border: 2px solid #ffd0e8;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #884466;
+  outline: none;
+  transition: border 0.2s;
+}
+.name-input:focus { border-color: #ff4d9a; }
+
+.make-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.2rem;
+  padding: 13px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: linear-gradient(135deg, #ff4d9a, #ff8c42);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255,77,154,0.4);
+  letter-spacing: 1.5px;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.make-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(255,77,154,0.5); }
+
+/* Drink ready popup */
+.ready-msg {
+  text-align: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.2rem;
+  color: #ff4d9a;
+  margin-top: 12px;
+  min-height: 28px;
+  animation: fadeIn 0.4s;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* Custom drink drink btn */
+.custom-drink-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  padding: 9px 24px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: var(--custom-color, #ff4d9a);
+  cursor: pointer;
+  display: none;
+  margin-top: 8px;
+  letter-spacing: 1px;
+  transition: transform 0.15s;
+}
+.custom-drink-btn:hover { transform: scale(1.07); }
+.custom-drink-btn.visible { display: inline-block; }
+
+/* Page stars */
+.page-stars {
+  text-align: center;
+  margin-top: 36px;
+  font-size: 1.8rem;
+  letter-spacing: 12px;
+  animation: floatNote 3s ease-in-out infinite;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍹 Fruity Drinks! 🍓</h1>
+  <p>Drink them up or make your very own! ⭐🎵</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('menu')">🥤 Drink Menu</button>
+  <button class="tab-btn" onclick="showTab('build')">✨ Make Your Own!</button>
+</div>
+
+<!-- DRINK MENU -->
+<div id="menu" class="section active">
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<!-- BUILD YOUR OWN -->
+<div id="build" class="section">
+  <div class="builder">
+    <h2>🎨 Make Your Own Drink!</h2>
+    <div class="builder-layout">
+
+      <!-- Preview cup -->
+      <div class="preview-col">
+        <h3>Your Drink Preview</h3>
+        <div class="my-drink-name" id="myDrinkName">My Drink</div>
+        <div class="cup-scene" id="custom-scene" style="--drink-color:#ff4d9a;--drink-gradient:linear-gradient(180deg,#ffc2de,#ff4d9a);--boba-color:#880040;">
+          <div class="note">♪</div>
+          <div class="note">♫</div>
+          <div class="note">♩</div>
+          <div class="fruit-deco" id="customFruitDeco">🍓</div>
+          <div class="star-top">⭐</div>
+          <div class="straw" id="customStraw"></div>
+          <div class="cup-outer">
+            <div class="cup-rim"></div>
+            <div class="cup-body-wrap" style="background:#f0f0f0;">
+              <div class="liquid" id="customLiquid" style="height:100%;background:linear-gradient(180deg,#ffc2de,#ff4d9a);"></div>
+              <div class="liquid-shine"></div>
+              <div class="cup-label-inner" id="customLabel">MY DRINK</div>
+            </div>
+            <div class="cup-base"></div>
+          </div>
+          <div class="boba-row" id="customBoba">
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+          </div>
+        </div>
+        <button class="custom-drink-btn" id="customDrinkBtn" onclick="drinkCustom()">😋 Drink it!</button>
+        <div class="level-bar" style="width:160px;margin-top:6px;"><div class="level-fill" id="customLevelFill" style="width:100%;background:#ff4d9a;"></div></div>
+        <div class="ready-msg" id="readyMsg"></div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-col">
+
+        <div class="option-group">
+          <label>🍓 Choose your fruit</label>
+          <div class="fruit-options" id="fruitOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>🟤 Boba style</label>
+          <div class="boba-options" id="bobaOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>✨ Extras</label>
+          <div class="extra-options" id="extraOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>📝 Name your drink</label>
+          <input class="name-input" id="drinkNameInput" type="text" placeholder="e.g. Rainbow Magic Splash!" maxlength="30" oninput="updateName()">
+        </div>
+
+        <button class="make-btn" onclick="makeDrink()">🌟 Make My Drink! 🌟</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="page-stars">⭐ 🎵 ⭐ 🎵 ⭐</div>
+
+<script>
+// ── DATA ──
+const DRINKS = [
+  {
+    id: 'strawberry', name: '🍓 Strawberry', fruit: '🍓',
+    color: '#ff6b9d',
+    gradient: 'linear-gradient(180deg, #ffb3cc, #ff6b9d)',
+    boba: '#9c003e',
+    decos: ['🍓','🌸','💕','🌺'],
+    notes: ['♪','♫','♩'],
+  },
+  {
+    id: 'mango', name: '🥭 Mango', fruit: '🥭',
+    color: '#ffaa00',
+    gradient: 'linear-gradient(180deg, #ffe080, #ffaa00)',
+    boba: '#8a5500',
+    decos: ['🥭','🌻','🌟','🍋'],
+    notes: ['♫','♬','♪'],
+  },
+  {
+    id: 'blueberry', name: '🫐 Blueberry', fruit: '🫐',
+    color: '#7b5ea7',
+    gradient: 'linear-gradient(180deg, #c4b0e8, #7b5ea7)',
+    boba: '#2d0a5e',
+    decos: ['🫐','💜','🌙','✨'],
+    notes: ['♩','♪','♫'],
+  },
+  {
+    id: 'kiwi', name: '🥝 Kiwi', fruit: '🥝',
+    color: '#4caf50',
+    gradient: 'linear-gradient(180deg, #a5d6a7, #4caf50)',
+    boba: '#1a4d1c',
+    decos: ['🥝','🍃','💚','🌿'],
+    notes: ['♬','♩','♫'],
+  },
+  {
+    id: 'watermelon', name: '🍉 Watermelon', fruit: '🍉',
+    color: '#e53935',
+    gradient: 'linear-gradient(180deg, #ff8a80, #e53935)',
+    boba: '#7b0000',
+    decos: ['🍉','🌴','❤️','🌺'],
+    notes: ['♪','♬','♩'],
+  },
+  {
+    id: 'orange', name: '🍊 Orange', fruit: '🍊',
+    color: '#ff7043',
+    gradient: 'linear-gradient(180deg, #ffccbc, #ff7043)',
+    boba: '#8d2500',
+    decos: ['🍊','🌞','✨','🌼'],
+    notes: ['♫','♪','♬'],
+  },
+];
+
+const FRUITS = [
+  { emoji:'🍓', name:'Strawberry', color:'#ff6b9d', gradient:'linear-gradient(180deg,#ffb3cc,#ff6b9d)', boba:'#9c003e' },
+  { emoji:'🥭', name:'Mango',      color:'#ffaa00', gradient:'linear-gradient(180deg,#ffe080,#ffaa00)', boba:'#8a5500' },
+  { emoji:'🫐', name:'Blueberry',  color:'#7b5ea7', gradient:'linear-gradient(180deg,#c4b0e8,#7b5ea7)', boba:'#2d0a5e' },
+  { emoji:'🥝', name:'Kiwi',       color:'#4caf50', gradient:'linear-gradient(180deg,#a5d6a7,#4caf50)', boba:'#1a4d1c' },
+  { emoji:'🍉', name:'Watermelon', color:'#e53935', gradient:'linear-gradient(180deg,#ff8a80,#e53935)', boba:'#7b0000' },
+  { emoji:'🍊', name:'Orange',     color:'#ff7043', gradient:'linear-gradient(180deg,#ffccbc,#ff7043)', boba:'#8d2500' },
+  { emoji:'🍇', name:'Grape',      color:'#9c27b0', gradient:'linear-gradient(180deg,#e1bee7,#9c27b0)', boba:'#4a0072' },
+  { emoji:'🍑', name:'Peach',      color:'#ff8f61', gradient:'linear-gradient(180deg,#ffd5b8,#ff8f61)', boba:'#8c3a00' },
+  { emoji:'🍍', name:'Pineapple',  color:'#fdd835', gradient:'linear-gradient(180deg,#fff9c4,#fdd835)', boba:'#5c4b00' },
+  { emoji:'🍒', name:'Cherry',     color:'#c62828', gradient:'linear-gradient(180deg,#ef9a9a,#c62828)', boba:'#5c0000' },
+];
+
+const BOBAS = [
+  { name:'Classic Dark', color:'#1a1a1a' },
+  { name:'Brown Sugar',  color:'#6b3a00' },
+  { name:'Strawberry',   color:'#cc0044' },
+  { name:'Mango',        color:'#cc7700' },
+  { name:'Blueberry',    color:'#2d0a5e' },
+  { name:'Rainbow 🌈',   color:'#ff4d9a' },
+];
+
+const EXTRAS = ['🌈 Rainbow','🌸 Flowers','💫 Glitter','🍬 Candy','❄️ Icy','🔥 Spicy Hot'];
+
+// ── STATE ──
+let levels = {}; // { drinkId: 100 }
+let customLevel = 100;
+let selectedFruit = FRUITS[0];
+let selectedBoba = BOBAS[0];
+let selectedExtras = [];
+let drinkMade = false;
+
+// ── BUILD MENU ──
+function buildMenu() {
+  const grid = document.getElementById('menuGrid');
+  DRINKS.forEach(d => {
+    levels[d.id] = 100;
+    const card = document.createElement('div');
+    card.className = 'drink-card';
+    card.style.setProperty('--drink-color', d.color);
+    card.id = 'card-' + d.id;
+    card.innerHTML = `
+      <div class="card-title">${d.name}</div>
+      <div class="cup-scene" style="--drink-color:${d.color}">
+        ${d.notes.map(n => `<div class="note">${n}</div>`).join('')}
+        <div class="fruit-deco">${d.fruit}</div>
+        <div class="star-top">⭐</div>
+        <div class="straw"></div>
+        <div class="cup-outer">
+          <div class="cup-rim"></div>
+          <div class="cup-body-wrap">
+            <div class="liquid" id="liq-${d.id}" style="height:100%;background:${d.gradient};"></div>
+            <div class="liquid-shine"></div>
+            <div class="cup-label-inner">${d.name.replace(/[^ -~]/g,'').trim().toUpperCase()}</div>
+          </div>
+          <div class="cup-base"></div>
+        </div>
+        <div class="boba-row">
+          ${[1,2,3,4,5].map(()=>`<div class="boba-ball" style="background:${d.boba};box-shadow:inset 2px -2px 4px rgba(0,0,0,0.3)"><style>.boba-ball::after{background:rgba(255,255,255,0.4)}</style></div>`).join('')}
+        </div>
+      </div>
+      <div class="card-decos">
+        ${d.decos.map(e=>`<span>${e}</span>`).join('')}
+      </div>
+      <div class="level-bar"><div class="level-fill" id="fill-${d.id}" style="width:100%;background:${d.color};"></div></div>
+      <button class="drink-btn" id="btn-${d.id}" style="background:${d.color}" onclick="drinkOne('${d.id}')">😋 Take a Sip!</button>
+      <button class="drink-btn refill-btn" id="refill-${d.id}" style="color:${d.color};border-color:${d.color};display:none;" onclick="refill('${d.id}')">🔄 Refill!</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function drinkOne(id) {
+  if (levels[id] <= 0) return;
+  levels[id] = Math.max(0, levels[id] - 20);
+  document.getElementById('fill-'+id).style.width = levels[id] + '%';
+  document.getElementById('liq-'+id).style.height = levels[id] + '%';
+
+  // splat emoji
+  const d = DRINKS.find(x=>x.id===id);
+  spawnSplat(d.fruit, d.color);
+
+  if (levels[id] <= 0) {
+    const btn = document.getElementById('btn-'+id);
+    btn.disabled = true;
+    btn.textContent = '😋 All Gone!';
+    document.getElementById('refill-'+id).style.display = 'block';
+  }
+}
+
+function refill(id) {
+  levels[id] = 100;
+  document.getElementById('fill-'+id).style.width = '100%';
+  document.getElementById('liq-'+id).style.height = '100%';
+  const btn = document.getElementById('btn-'+id);
+  btn.disabled = false;
+  btn.textContent = '😋 Take a Sip!';
+  document.getElementById('refill-'+id).style.display = 'none';
+}
+
+function spawnSplat(emoji, color) {
+  const el = document.createElement('div');
+  el.className = 'splat';
+  el.textContent = emoji;
+  el.style.left = (Math.random() * 80 + 10) + 'vw';
+  el.style.top  = (Math.random() * 60 + 20) + 'vh';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ── BUILD YOUR OWN ──
+function buildOptions() {
+  // Fruits
+  const fo = document.getElementById('fruitOptions');
+  FRUITS.forEach((f,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn' + (i===0?' selected':'');
+    b.style.setProperty('--sel-color', f.color);
+    b.textContent = f.emoji + ' ' + f.name;
+    b.onclick = () => {
+      document.querySelectorAll('#fruitOptions .opt-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      selectedFruit = f;
+      updatePreview();
+    };
+    fo.appendChild(b);
+  });
+
+  // Boba
+  const bo = document.getElementById('bobaOptions');
+  BOBAS.forEach((bb,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn' + (i===0?' selected':'');
+    b.style.setProperty('--sel-color', bb.color);
+    b.textContent = '🟤 ' + bb.name;
+    b.onclick = () => {
+      document.querySelectorAll('#bobaOptions .opt-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      selectedBoba = bb;
+      updateBobas();
+    };
+    bo.appendChild(b);
+  });
+
+  // Extras
+  const eo = document.getElementById('extraOptions');
+  EXTRAS.forEach(ex => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.style.setProperty('--sel-color','#ff4d9a');
+    b.textContent = ex;
+    b.onclick = () => {
+      b.classList.toggle('selected');
+      if (selectedExtras.includes(ex)) selectedExtras = selectedExtras.filter(e=>e!==ex);
+      else selectedExtras.push(ex);
+    };
+    eo.appendChild(b);
+  });
+}
+
+function updatePreview() {
+  const scene = document.getElementById('custom-scene');
+  scene.style.setProperty('--drink-color', selectedFruit.color);
+  document.getElementById('customLiquid').style.background = selectedFruit.gradient;
+  document.getElementById('customLiquid').style.height = customLevel + '%';
+  document.getElementById('customStraw').style.background =
+    `repeating-linear-gradient(45deg,${selectedFruit.color} 0,${selectedFruit.color} 5px,rgba(255,255,255,0.8) 5px,rgba(255,255,255,0.8) 10px)`;
+  document.getElementById('customFruitDeco').textContent = selectedFruit.emoji;
+  document.getElementById('customLevelFill').style.background = selectedFruit.color;
+  // note colors
+  scene.querySelectorAll('.note').forEach(n => n.style.color = selectedFruit.color);
+  updateBobas();
+}
+
+function updateBobas() {
+  const bobaColor = selectedBoba.name === 'Rainbow 🌈'
+    ? null : selectedBoba.color;
+  const rainbow = ['#ff4d9a','#ff8c42','#fdd835','#4caf50','#7b5ea7','#29b6f6'];
+  const balls = document.querySelectorAll('#customBoba .boba-ball');
+  balls.forEach((b,i) => {
+    b.style.background = bobaColor || rainbow[i % rainbow.length];
+  });
+}
+
+function updateName() {
+  const val = document.getElementById('drinkNameInput').value.trim();
+  document.getElementById('myDrinkName').textContent = val || 'My Drink';
+  document.getElementById('customLabel').textContent = (val || 'MY DRINK').toUpperCase().slice(0,12);
+}
+
+function makeDrink() {
+  drinkMade = true;
+  customLevel = 100;
+  document.getElementById('customLiquid').style.height = '100%';
+  document.getElementById('customLevelFill').style.width = '100%';
+  updatePreview();
+  document.getElementById('customDrinkBtn').classList.add('visible');
+  document.getElementById('customDrinkBtn').style.background = selectedFruit.color;
+  const name = document.getElementById('drinkNameInput').value.trim() || 'My Drink';
+  document.getElementById('myDrinkName').textContent = name;
+
+  const extrasText = selectedExtras.length > 0 ? ' with ' + selectedExtras.join(', ') : '';
+  document.getElementById('readyMsg').textContent = `🎉 ${name}${extrasText} is ready!`;
+  setTimeout(() => {
+    if (drinkMade) spawnSplat('🎉', selectedFruit.color);
+    spawnSplat(selectedFruit.emoji, selectedFruit.color);
+  }, 200);
+}
+
+function drinkCustom() {
+  if (customLevel <= 0) return;
+  customLevel = Math.max(0, customLevel - 20);
+  document.getElementById('customLiquid').style.height = customLevel + '%';
+  document.getElementById('customLevelFill').style.width = customLevel + '%';
+  spawnSplat(selectedFruit.emoji, selectedFruit.color);
+
+  if (customLevel <= 0) {
+    document.getElementById('customDrinkBtn').textContent = '😋 All Gone!';
+    document.getElementById('customDrinkBtn').disabled = true;
+    document.getElementById('readyMsg').textContent = '🥤 You finished it! Make another?';
+  }
+}
+
+// ── TABS ──
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── INIT ──
+buildMenu();
+buildOptions();
+updatePreview();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍹 Fruity Drinks!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff5fb;
+  --card: #ffffff;
+  --shadow: 0 8px 32px rgba(255,100,180,0.13);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 10% 15%, #ffe0f5 0%, transparent 35%),
+    radial-gradient(circle at 90% 85%, #e0f0ff 0%, transparent 35%),
+    radial-gradient(circle at 50% 50%, #f0fff0 0%, transparent 50%);
+  padding-bottom: 40px;
+}
+
+/* ── HEADER ── */
+header {
+  text-align: center;
+  padding: 28px 20px 14px;
+}
+header h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  color: #ff4d9a;
+  text-shadow: 3px 4px 0 #ffc2de;
+  letter-spacing: 2px;
+}
+header p { color: #c06090; font-size: 1.05rem; margin-top: 4px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 28px;
+}
+.tab-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem;
+  padding: 10px 28px;
+  border-radius: 50px;
+  border: 3px solid #ffb3d9;
+  background: white;
+  color: #ff4d9a;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #ff4d9a;
+  color: white;
+  border-color: #ff4d9a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(255,77,154,0.35);
+}
+
+/* ── SECTIONS ── */
+.section { display: none; padding: 0 16px; }
+.section.active { display: block; }
+
+/* ── DRINK MENU ── */
+.menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.drink-card {
+  background: white;
+  border-radius: 28px;
+  padding: 22px 18px 18px;
+  width: 230px;
+  box-shadow: var(--shadow);
+  border: 3px solid var(--drink-color, #ff4d9a);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s;
+  user-select: none;
+}
+.drink-card:hover { transform: translateY(-6px); }
+.drink-card .card-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  text-align: center;
+  color: var(--drink-color);
+  margin-bottom: 12px;
+}
+
+/* Cup SVG container */
+.cup-scene {
+  position: relative;
+  width: 160px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+/* Straw */
+.straw {
+  position: absolute;
+  top: 0; right: 40px;
+  width: 12px;
+  height: 120px;
+  border-radius: 6px 6px 0 0;
+  z-index: 10;
+  background: repeating-linear-gradient(45deg,
+    var(--drink-color) 0, var(--drink-color) 5px,
+    rgba(255,255,255,0.8) 5px, rgba(255,255,255,0.8) 10px);
+}
+.star-top {
+  position: absolute;
+  top: -18px; right: 32px;
+  font-size: 1.5rem;
+  z-index: 11;
+  animation: twinkle 1.6s infinite alternate;
+}
+@keyframes twinkle {
+  from { transform: scale(1) rotate(-12deg); }
+  to   { transform: scale(1.3) rotate(12deg); }
+}
+
+/* Cup body via clip-path */
+.cup-outer {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 124px;
+}
+.cup-rim {
+  width: 124px; height: 16px;
+  background: rgba(255,255,255,0.6);
+  border: 3px solid rgba(255,255,255,0.9);
+  border-radius: 50%;
+  position: relative; z-index: 5;
+}
+.cup-body-wrap {
+  width: 124px; height: 155px;
+  clip-path: polygon(4% 0%, 96% 0%, 90% 100%, 10% 100%);
+  position: relative;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+/* Liquid that animates down on drink */
+.liquid {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--drink-gradient);
+  transition: height 0.7s cubic-bezier(0.34,1.56,0.64,1);
+  height: 100%;
+}
+.liquid-shine {
+  position: absolute;
+  top: 8%; left: 8%;
+  width: 16%; height: 65%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.55), transparent);
+  border-radius: 50%;
+}
+.cup-label-inner {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.3);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+  z-index: 3;
+}
+.cup-base {
+  width: 96px; height: 12px;
+  background: rgba(0,0,0,0.12);
+  border-radius: 0 0 50% 50%;
+  margin: 0 auto;
+}
+
+/* Boba */
+.boba-row {
+  position: absolute;
+  bottom: 14px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 5px;
+  z-index: 4; flex-wrap: wrap;
+  width: 105px; justify-content: center;
+}
+.boba-ball {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--boba-color);
+  box-shadow: inset 2px -2px 4px rgba(0,0,0,0.3);
+  position: relative;
+  transition: transform 0.2s;
+}
+.boba-ball::after {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+}
+
+/* Floating notes */
+.note {
+  position: absolute;
+  font-size: 1.2rem;
+  color: var(--drink-color);
+  animation: floatNote 3s ease-in-out infinite;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.note:nth-child(1) { top: 12%; left: 0;    animation-delay: 0s; }
+.note:nth-child(2) { top: 38%; right: -2px; animation-delay: 1s;  font-size:1.4rem; }
+.note:nth-child(3) { top: 62%; left: -2px; animation-delay: 1.8s; font-size:0.9rem; }
+@keyframes floatNote {
+  0%,100% { transform: translateY(0) rotate(-5deg); }
+  50%      { transform: translateY(-12px) rotate(5deg); }
+}
+
+/* Fruit decoration on cup */
+.fruit-deco {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-size: 2rem;
+  z-index: 6;
+  animation: wobble 3s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%,100% { transform: rotate(-8deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+/* Small decorations below cup */
+.card-decos {
+  display: flex; justify-content: center; gap: 8px;
+  margin-top: 12px; flex-wrap: wrap;
+}
+.card-decos span {
+  font-size: 1.3rem;
+  animation: popBounce 2.2s ease-in-out infinite;
+  display: inline-block;
+}
+.card-decos span:nth-child(2) { animation-delay: 0.4s; }
+.card-decos span:nth-child(3) { animation-delay: 0.8s; }
+.card-decos span:nth-child(4) { animation-delay: 1.2s; }
+@keyframes popBounce {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
+}
+
+/* Drink level indicator */
+.level-bar {
+  margin-top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+.level-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--drink-color);
+  transition: width 0.7s;
+}
+.drink-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  padding: 8px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: var(--drink-color);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.13);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.drink-btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+.drink-btn:disabled {
+  background: #ccc; cursor: not-allowed; transform: none;
+}
+.refill-btn {
+  background: white;
+  color: var(--drink-color);
+  border: 2px solid var(--drink-color);
+  margin-top: 5px;
+}
+
+/* Splat animation */
+.splat {
+  position: fixed;
+  pointer-events: none;
+  font-size: 2rem;
+  z-index: 999;
+  animation: splatAnim 0.8s forwards;
+}
+@keyframes splatAnim {
+  0%   { transform: scale(0) rotate(-20deg); opacity: 1; }
+  60%  { transform: scale(1.4) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg) translateY(-30px); opacity: 0; }
+}
+
+/* ── BUILD YOUR OWN ── */
+.builder {
+  max-width: 860px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 32px;
+  padding: 30px 28px;
+  box-shadow: var(--shadow);
+  border: 3px dashed #ffb3d9;
+}
+.builder h2 {
+  font-family: 'Fredoka One', cursive;
+  color: #ff4d9a;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.builder-layout {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Preview */
+.preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+.preview-col h3 {
+  font-family: 'Fredoka One', cursive;
+  color: #c06090;
+  font-size: 1.1rem;
+}
+
+.my-drink-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: var(--custom-color, #ff4d9a);
+  min-height: 32px;
+  text-align: center;
+}
+
+/* Custom cup preview reuses cup-scene classes with custom vars */
+#custom-scene {
+  --drink-color: #ff4d9a;
+  --drink-gradient: linear-gradient(180deg, #ffc2de, #ff4d9a);
+  --boba-color: #880040;
+}
+
+/* Options col */
+.options-col { flex: 1; min-width: 260px; }
+
+.option-group {
+  margin-bottom: 20px;
+}
+.option-group label {
+  font-weight: 800;
+  color: #a04070;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fruit-options, .boba-options, .extra-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opt-btn {
+  padding: 7px 14px;
+  border-radius: 50px;
+  border: 2px solid #e0c0d0;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: #884466;
+}
+.opt-btn:hover { border-color: #ff4d9a; color: #ff4d9a; }
+.opt-btn.selected {
+  background: var(--sel-color, #ff4d9a);
+  border-color: var(--sel-color, #ff4d9a);
+  color: white;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.name-input {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 50px;
+  border: 2px solid #ffd0e8;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #884466;
+  outline: none;
+  transition: border 0.2s;
+}
+.name-input:focus { border-color: #ff4d9a; }
+
+.make-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.2rem;
+  padding: 13px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: linear-gradient(135deg, #ff4d9a, #ff8c42);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255,77,154,0.4);
+  letter-spacing: 1.5px;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.make-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(255,77,154,0.5); }
+
+/* Drink ready popup */
+.ready-msg {
+  text-align: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.2rem;
+  color: #ff4d9a;
+  margin-top: 12px;
+  min-height: 28px;
+  animation: fadeIn 0.4s;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* Custom drink drink btn */
+.custom-drink-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  padding: 9px 24px;
+  border-radius: 50px;
+  border: none;
+  color: white;
+  background: var(--custom-color, #ff4d9a);
+  cursor: pointer;
+  display: none;
+  margin-top: 8px;
+  letter-spacing: 1px;
+  transition: transform 0.15s;
+}
+.custom-drink-btn:hover { transform: scale(1.07); }
+.custom-drink-btn.visible { display: inline-block; }
+
+/* Page stars */
+.page-stars {
+  text-align: center;
+  margin-top: 36px;
+  font-size: 1.8rem;
+  letter-spacing: 12px;
+  animation: floatNote 3s ease-in-out infinite;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍹 Fruity Drinks! 🍓</h1>
+  <p>Drink them up or make your very own! ⭐🎵</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('menu')">🥤 Drink Menu</button>
+  <button class="tab-btn" onclick="showTab('build')">✨ Make Your Own!</button>
+</div>
+
+<!-- DRINK MENU -->
+<div id="menu" class="section active">
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<!-- BUILD YOUR OWN -->
+<div id="build" class="section">
+  <div class="builder">
+    <h2>🎨 Make Your Own Drink!</h2>
+    <div class="builder-layout">
+
+      <!-- Preview cup -->
+      <div class="preview-col">
+        <h3>Your Drink Preview</h3>
+        <div class="my-drink-name" id="myDrinkName">My Drink</div>
+        <div class="cup-scene" id="custom-scene" style="--drink-color:#ff4d9a;--drink-gradient:linear-gradient(180deg,#ffc2de,#ff4d9a);--boba-color:#880040;">
+          <div class="note">♪</div>
+          <div class="note">♫</div>
+          <div class="note">♩</div>
+          <div class="fruit-deco" id="customFruitDeco">🍓</div>
+          <div class="star-top">⭐</div>
+          <div class="straw" id="customStraw"></div>
+          <div class="cup-outer">
+            <div class="cup-rim"></div>
+            <div class="cup-body-wrap" style="background:#f0f0f0;">
+              <div class="liquid" id="customLiquid" style="height:100%;background:linear-gradient(180deg,#ffc2de,#ff4d9a);"></div>
+              <div class="liquid-shine"></div>
+              <div class="cup-label-inner" id="customLabel">MY DRINK</div>
+            </div>
+            <div class="cup-base"></div>
+          </div>
+          <div class="boba-row" id="customBoba">
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+            <div class="boba-ball" style="background:#880040;"></div>
+          </div>
+        </div>
+        <button class="custom-drink-btn" id="customDrinkBtn" onclick="drinkCustom()">😋 Drink it!</button>
+        <div class="level-bar" style="width:160px;margin-top:6px;"><div class="level-fill" id="customLevelFill" style="width:100%;background:#ff4d9a;"></div></div>
+        <div class="ready-msg" id="readyMsg"></div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-col">
+
+        <div class="option-group">
+          <label>🍓 Choose your fruit</label>
+          <div class="fruit-options" id="fruitOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>🟤 Boba style</label>
+          <div class="boba-options" id="bobaOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>✨ Extras</label>
+          <div class="extra-options" id="extraOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <label>📝 Name your drink</label>
+          <input class="name-input" id="drinkNameInput" type="text" placeholder="e.g. Rainbow Magic Splash!" maxlength="30" oninput="updateName()">
+        </div>
+
+        <button class="make-btn" onclick="makeDrink()">🌟 Make My Drink! 🌟</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="page-stars">⭐ 🎵 ⭐ 🎵 ⭐</div>
+
+<script>
+// ── DATA ──
+const DRINKS = [
+  {
+    id: 'strawberry', name: '🍓 Strawberry', fruit: '🍓',
+    color: '#ff6b9d',
+    gradient: 'linear-gradient(180deg, #ffb3cc, #ff6b9d)',
+    boba: '#9c003e',
+    decos: ['🍓','🌸','💕','🌺'],
+    notes: ['♪','♫','♩'],
+  },
+  {
+    id: 'mango', name: '🥭 Mango', fruit: '🥭',
+    color: '#ffaa00',
+    gradient: 'linear-gradient(180deg, #ffe080, #ffaa00)',
+    boba: '#8a5500',
+    decos: ['🥭','🌻','🌟','🍋'],
+    notes: ['♫','♬','♪'],
+  },
+  {
+    id: 'blueberry', name: '🫐 Blueberry', fruit: '🫐',
+    color: '#7b5ea7',
+    gradient: 'linear-gradient(180deg, #c4b0e8, #7b5ea7)',
+    boba: '#2d0a5e',
+    decos: ['🫐','💜','🌙','✨'],
+    notes: ['♩','♪','♫'],
+  },
+  {
+    id: 'kiwi', name: '🥝 Kiwi', fruit: '🥝',
+    color: '#4caf50',
+    gradient: 'linear-gradient(180deg, #a5d6a7, #4caf50)',
+    boba: '#1a4d1c',
+    decos: ['🥝','🍃','💚','🌿'],
+    notes: ['♬','♩','♫'],
+  },
+  {
+    id: 'watermelon', name: '🍉 Watermelon', fruit: '🍉',
+    color: '#e53935',
+    gradient: 'linear-gradient(180deg, #ff8a80, #e53935)',
+    boba: '#7b0000',
+    decos: ['🍉','🌴','❤️','🌺'],
+    notes: ['♪','♬','♩'],
+  },
+  {
+    id: 'orange', name: '🍊 Orange', fruit: '🍊',
+    color: '#ff7043',
+    gradient: 'linear-gradient(180deg, #ffccbc, #ff7043)',
+    boba: '#8d2500',
+    decos: ['🍊','🌞','✨','🌼'],
+    notes: ['♫','♪','♬'],
+  },
+];
+
+const FRUITS = [
+  { emoji:'🍓', name:'Strawberry', color:'#ff6b9d', gradient:'linear-gradient(180deg,#ffb3cc,#ff6b9d)', boba:'#9c003e' },
+  { emoji:'🥭', name:'Mango',      color:'#ffaa00', gradient:'linear-gradient(180deg,#ffe080,#ffaa00)', boba:'#8a5500' },
+  { emoji:'🫐', name:'Blueberry',  color:'#7b5ea7', gradient:'linear-gradient(180deg,#c4b0e8,#7b5ea7)', boba:'#2d0a5e' },
+  { emoji:'🥝', name:'Kiwi',       color:'#4caf50', gradient:'linear-gradient(180deg,#a5d6a7,#4caf50)', boba:'#1a4d1c' },
+  { emoji:'🍉', name:'Watermelon', color:'#e53935', gradient:'linear-gradient(180deg,#ff8a80,#e53935)', boba:'#7b0000' },
+  { emoji:'🍊', name:'Orange',     color:'#ff7043', gradient:'linear-gradient(180deg,#ffccbc,#ff7043)', boba:'#8d2500' },
+  { emoji:'🍇', name:'Grape',      color:'#9c27b0', gradient:'linear-gradient(180deg,#e1bee7,#9c27b0)', boba:'#4a0072' },
+  { emoji:'🍑', name:'Peach',      color:'#ff8f61', gradient:'linear-gradient(180deg,#ffd5b8,#ff8f61)', boba:'#8c3a00' },
+  { emoji:'🍍', name:'Pineapple',  color:'#fdd835', gradient:'linear-gradient(180deg,#fff9c4,#fdd835)', boba:'#5c4b00' },
+  { emoji:'🍒', name:'Cherry',     color:'#c62828', gradient:'linear-gradient(180deg,#ef9a9a,#c62828)', boba:'#5c0000' },
+];
+
+const BOBAS = [
+  { name:'Classic Dark', color:'#1a1a1a' },
+  { name:'Brown Sugar',  color:'#6b3a00' },
+  { name:'Strawberry',   color:'#cc0044' },
+  { name:'Mango',        color:'#cc7700' },
+  { name:'Blueberry',    color:'#2d0a5e' },
+  { name:'Rainbow 🌈',   color:'#ff4d9a' },
+];
+
+const EXTRAS = ['🌈 Rainbow','🌸 Flowers','💫 Glitter','🍬 Candy','❄️ Icy','🔥 Spicy Hot'];
+
+// ── STATE ──
+let levels = {}; // { drinkId: 100 }
+let customLevel = 100;
+let selectedFruit = FRUITS[0];
+let selectedBoba = BOBAS[0];
+let selectedExtras = [];
+let drinkMade = false;
+
+// ── BUILD MENU ──
+function buildMenu() {
+  const grid = document.getElementById('menuGrid');
+  DRINKS.forEach(d => {
+    levels[d.id] = 100;
+    const card = document.createElement('div');
+    card.className = 'drink-card';
+    card.style.setProperty('--drink-color', d.color);
+    card.id = 'card-' + d.id;
+    card.innerHTML = `
+      <div class="card-title">${d.name}</div>
+      <div class="cup-scene" style="--drink-color:${d.color}">
+        ${d.notes.map(n => `<div class="note">${n}</div>`).join('')}
+        <div class="fruit-deco">${d.fruit}</div>
+        <div class="star-top">⭐</div>
+        <div class="straw"></div>
+        <div class="cup-outer">
+          <div class="cup-rim"></div>
+          <div class="cup-body-wrap">
+            <div class="liquid" id="liq-${d.id}" style="height:100%;background:${d.gradient};"></div>
+            <div class="liquid-shine"></div>
+            <div class="cup-label-inner">${d.name.replace(/[^ -~]/g,'').trim().toUpperCase()}</div>
+          </div>
+          <div class="cup-base"></div>
+        </div>
+        <div class="boba-row">
+          ${[1,2,3,4,5].map(()=>`<div class="boba-ball" style="background:${d.boba};box-shadow:inset 2px -2px 4px rgba(0,0,0,0.3)"><style>.boba-ball::after{background:rgba(255,255,255,0.4)}</style></div>`).join('')}
+        </div>
+      </div>
+      <div class="card-decos">
+        ${d.decos.map(e=>`<span>${e}</span>`).join('')}
+      </div>
+      <div class="level-bar"><div class="level-fill" id="fill-${d.id}" style="width:100%;background:${d.color};"></div></div>
+      <button class="drink-btn" id="btn-${d.id}" style="background:${d.color}" onclick="drinkOne('${d.id}')">😋 Take a Sip!</button>
+      <button class="drink-btn refill-btn" id="refill-${d.id}" style="color:${d.color};border-color:${d.color};display:none;" onclick="refill('${d.id}')">🔄 Refill!</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function drinkOne(id) {
+  if (levels[id] <= 0) return;
+  levels[id] = Math.max(0, levels[id] - 20);
+  document.getElementById('fill-'+id).style.width = levels[id] + '%';
+  document.getElementById('liq-'+id).style.height = levels[id] + '%';
+
+  // splat emoji
+  const d = DRINKS.find(x=>x.id===id);
+  spawnSplat(d.fruit, d.color);
+
+  if (levels[id] <= 0) {
+    const btn = document.getElementById('btn-'+id);
+    btn.disabled = true;
+    btn.textContent = '😋 All Gone!';
+    document.getElementById('refill-'+id).style.display = 'block';
+  }
+}
+
+function refill(id) {
+  levels[id] = 100;
+  document.getElementById('fill-'+id).style.width = '100%';
+  document.getElementById('liq-'+id).style.height = '100%';
+  const btn = document.getElementById('btn-'+id);
+  btn.disabled = false;
+  btn.textContent = '😋 Take a Sip!';
+  document.getElementById('refill-'+id).style.display = 'none';
+}
+
+function spawnSplat(emoji, color) {
+  const el = document.createElement('div');
+  el.className = 'splat';
+  el.textContent = emoji;
+  el.style.left = (Math.random() * 80 + 10) + 'vw';
+  el.style.top  = (Math.random() * 60 + 20) + 'vh';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ── BUILD YOUR OWN ──
+function buildOptions() {
+  // Fruits
+  const fo = document.getElementById('fruitOptions');
+  FRUITS.forEach((f,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn' + (i===0?' selected':'');
+    b.style.setProperty('--sel-color', f.color);
+    b.textContent = f.emoji + ' ' + f.name;
+    b.onclick = () => {
+      document.querySelectorAll('#fruitOptions .opt-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      selectedFruit = f;
+      updatePreview();
+    };
+    fo.appendChild(b);
+  });
+
+  // Boba
+  const bo = document.getElementById('bobaOptions');
+  BOBAS.forEach((bb,i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn' + (i===0?' selected':'');
+    b.style.setProperty('--sel-color', bb.color);
+    b.textContent = '🟤 ' + bb.name;
+    b.onclick = () => {
+      document.querySelectorAll('#bobaOptions .opt-btn').forEach(x=>x.classList.remove('selected'));
+      b.classList.add('selected');
+      selectedBoba = bb;
+      updateBobas();
+    };
+    bo.appendChild(b);
+  });
+
+  // Extras
+  const eo = document.getElementById('extraOptions');
+  EXTRAS.forEach(ex => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.style.setProperty('--sel-color','#ff4d9a');
+    b.textContent = ex;
+    b.onclick = () => {
+      b.classList.toggle('selected');
+      if (selectedExtras.includes(ex)) selectedExtras = selectedExtras.filter(e=>e!==ex);
+      else selectedExtras.push(ex);
+    };
+    eo.appendChild(b);
+  });
+}
+
+function updatePreview() {
+  const scene = document.getElementById('custom-scene');
+  scene.style.setProperty('--drink-color', selectedFruit.color);
+  document.getElementById('customLiquid').style.background = selectedFruit.gradient;
+  document.getElementById('customLiquid').style.height = customLevel + '%';
+  document.getElementById('customStraw').style.background =
+    `repeating-linear-gradient(45deg,${selectedFruit.color} 0,${selectedFruit.color} 5px,rgba(255,255,255,0.8) 5px,rgba(255,255,255,0.8) 10px)`;
+  document.getElementById('customFruitDeco').textContent = selectedFruit.emoji;
+  document.getElementById('customLevelFill').style.background = selectedFruit.color;
+  // note colors
+  scene.querySelectorAll('.note').forEach(n => n.style.color = selectedFruit.color);
+  updateBobas();
+}
+
+function updateBobas() {
+  const bobaColor = selectedBoba.name === 'Rainbow 🌈'
+    ? null : selectedBoba.color;
+  const rainbow = ['#ff4d9a','#ff8c42','#fdd835','#4caf50','#7b5ea7','#29b6f6'];
+  const balls = document.querySelectorAll('#customBoba .boba-ball');
+  balls.forEach((b,i) => {
+    b.style.background = bobaColor || rainbow[i % rainbow.length];
+  });
+}
+
+function updateName() {
+  const val = document.getElementById('drinkNameInput').value.trim();
+  document.getElementById('myDrinkName').textContent = val || 'My Drink';
+  document.getElementById('customLabel').textContent = (val || 'MY DRINK').toUpperCase().slice(0,12);
+}
+
+function makeDrink() {
+  drinkMade = true;
+  customLevel = 100;
+  document.getElementById('customLiquid').style.height = '100%';
+  document.getElementById('customLevelFill').style.width = '100%';
+  updatePreview();
+  document.getElementById('customDrinkBtn').classList.add('visible');
+  document.getElementById('customDrinkBtn').style.background = selectedFruit.color;
+  const name = document.getElementById('drinkNameInput').value.trim() || 'My Drink';
+  document.getElementById('myDrinkName').textContent = name;
+
+  const extrasText = selectedExtras.length > 0 ? ' with ' + selectedExtras.join(', ') : '';
+  document.getElementById('readyMsg').textContent = `🎉 ${name}${extrasText} is ready!`;
+  setTimeout(() => {
+    if (drinkMade) spawnSplat('🎉', selectedFruit.color);
+    spawnSplat(selectedFruit.emoji, selectedFruit.color);
+  }, 200);
+}
+
+function drinkCustom() {
+  if (customLevel <= 0) return;
+  customLevel = Math.max(0, customLevel - 20);
+  document.getElementById('customLiquid').style.height = customLevel + '%';
+  document.getElementById('customLevelFill').style.width = customLevel + '%';
+  spawnSplat(selectedFruit.emoji, selectedFruit.color);
+
+  if (customLevel <= 0) {
+    document.getElementById('customDrinkBtn').textContent = '😋 All Gone!';
+    document.getElementById('customDrinkBtn').disabled = true;
+    document.getElementById('readyMsg').textContent = '🥤 You finished it! Make another?';
+  }
+}
+
+// ── TABS ──
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── INIT ──
+buildMenu();
+buildOptions();
+updatePreview();
+</script>
+</body>
+</html>
